@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestion des Congés{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    .form-input {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #E5E7EB;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        transition: all 0.2s;
+    }
+    .form-input:focus {
+        outline: none;
+        border-color: #3B82F6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    .table-container {
+        overflow-x: auto;
+    }
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .table th {
+        background-color: #F3F4F6;
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: #374151;
+        border-bottom: 2px solid #E5E7EB;
+    }
+    .table td {
+        padding: 1rem;
+        border-bottom: 1px solid #E5E7EB;
+    }
+    .btn {
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+    .btn-primary {
+        background-color: #3B82F6;
+        color: white;
+    }
+    .btn-primary:hover {
+        background-color: #2563EB;
+    }
+    .btn-danger {
+        background-color: #EF4444;
+        color: white;
+    }
+    .btn-danger:hover {
+        background-color: #DC2626;
+    }
+    .btn-sm {
+        padding: 0.25rem 0.75rem;
+        font-size: 0.875rem;
+    }
+    .status-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 0.25rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+    .status-pending {
+        background-color: #FEF3C7;
+        color: #92400E;
+    }
+    .status-approved {
+        background-color: #DCFCE7;
+        color: #166534;
+    }
+    .status-rejected {
+        background-color: #FEE2E2;
+        color: #991B1B;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Header -->
+    <div class="mb-6 flex justify-between items-center flex-wrap gap-4">
+        <div>
+            <h2 class="text-3xl font-bold text-gray-800 flex items-center">
+                <i class="fas fa-calendar-days text-green-600 mr-3"></i>
+                Gestion des Congés
+            </h2>
+            <p class="text-gray-600 mt-2">Gérez les demandes de congés des employés</p>
+        </div>
+        <button class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-semibold flex items-center transition-all" onclick="toggleForm()">
+            <i class="fas fa-plus mr-2"></i>
+            Nouvelle Demande
+        </button>
+    </div>
+
+    <!-- Form Section -->
+    <div id="form-section" class="hidden bg-white rounded-xl shadow-lg p-6 mb-8">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">
+            <span id="form-title">Nouvelle Demande de Congé</span>
+        </h3>
+        <form id="leave-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="form-group">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Employé *</label>
+                <select name="employee_id" class="form-input" required>
+                    <option value="">Sélectionner un employé</option>
+                    {% for employee in employees %}
+                    <option value="{{ employee.id }}">{{ employee.prenom }} {{ employee.nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Type de Congé *</label>
+                <select name="leaveType" class="form-input" required>
+                    <option value="">Sélectionner un type</option>
+                    <option value="Annuel">Annuel</option>
+                    <option value="Maladie">Maladie</option>
+                    <option value="Maternité">Maternité</option>
+                    <option value="Sans Solde">Sans Solde</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Date de Début *</label>
+                <input type="date" name="startDate" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Date de Fin *</label>
+                <input type="date" name="endDate" class="form-input" required>
+            </div>
+            <div class="col-span-full flex gap-3">
+                <button type="submit" class="btn btn-primary flex items-center">
+                    <i class="fas fa-save mr-2"></i>
+                    Enregistrer
+                </button>
+                <button type="button" class="bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded-lg font-semibold flex items-center transition-all" onclick="toggleForm()">
+                    <i class="fas fa-times mr-2"></i>
+                    Annuler
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table Section -->
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Employé</th>
+                        <th>Type</th>
+                        <th>Date Début</th>
+                        <th>Date Fin</th>
+                        <th>Durée (jours)</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="leaves-list">
+                    {% for leave in leaves %}
+                    <tr class="hover:bg-gray-50">
+                        <td>{{ leave.prenom }} {{ leave.nom }}</td>
+                        <td>{{ leave.leaveType }}</td>
+                        <td>{{ leave.startDate }}</td>
+                        <td>{{ leave.endDate }}</td>
+                        <td>{{ leave.duration }}</td>
+                        <td>
+                            <span class="status-badge 
+                                {% if leave.leaveStatus == 'En attente' %}status-pending
+                                {% elif leave.leaveStatus == 'Approuvé' %}status-approved
+                                {% else %}status-rejected{% endif %}">
+                                {{ leave.leaveStatus }}
+                            </span>
+                        </td>
+                        <td class="flex gap-2">
+                            {% if leave.leaveStatus != 'Approuvé' %}
+                            <button class="btn btn-primary btn-sm" onclick="approveLeave({{ leave.id }})">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            {% endif %}
+                            <button class="btn btn-danger btn-sm" onclick="deleteLeave({{ leave.id }})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-gray-500 py-8">
+                            <i class="fas fa-inbox text-4xl mb-2 opacity-50"></i>
+                            <p class="mt-2">Aucun congé trouvé</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const form = document.getElementById('leave-form');
+
+    function toggleForm() {
+        document.getElementById('form-section').classList.toggle('hidden');
+        if (!document.getElementById('form-section').classList.contains('hidden')) {
+            form.reset();
+        }
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData);
+
+        try {
+            const response = await fetch('/api/leaves', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                alert(result.message);
+                location.reload();
+            } else {
+                alert('Erreur: ' + result.message);
+            }
+        } catch (error) {
+            alert('Erreur: ' + error.message);
+        }
+    });
+
+    async function deleteLeave(id) {
+        if (!confirm('Êtes-vous sûr de vouloir supprimer ce congé?')) return;
+
+        try {
+            const response = await fetch(`/api/leaves/${id}`, { method: 'DELETE' });
+            const result = await response.json();
+            if (result.success) {
+                alert(result.message);
+                location.reload();
+            } else {
+                alert('Erreur: ' + result.message);
+            }
+        } catch (error) {
+            alert('Erreur: ' + error.message);
+        }
+    }
+
+    async function approveLeave(id) {
+        try {
+            const response = await fetch(`/api/leaves/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ leaveStatus: 'Approuvé' })
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                alert(result.message);
+                location.reload();
+            } else {
+                alert('Erreur: ' + result.message);
+            }
+        } catch (error) {
+            alert('Erreur: ' + error.message);
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gestion du Personnel{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#60A5FA'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-gradient-to-r from-blue-600 to-blue-800 text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center flex-wrap gap-4">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-users text-2xl"></i>
+                    <h1 class="text-2xl font-bold">Gestion du Personnel</h1>
+                </div>
+                <div class="flex space-x-2 flex-wrap">
+                    <a href="/" class="px-4 py-2 rounded-lg transition-all {% if current_page == 'dashboard' %}bg-white text-blue-600{% else %}hover:bg-blue-700{% endif %}">
+                        <i class="fas fa-chart-line mr-2"></i>Tableau de Bord
+                    </a>
+                    <a href="/employees" class="px-4 py-2 rounded-lg transition-all {% if current_page == 'employees' %}bg-white text-blue-600{% else %}hover:bg-blue-700{% endif %}">
+                        <i class="fas fa-user-tie mr-2"></i>Employés
+                    </a>
+                    <a href="/leaves" class="px-4 py-2 rounded-lg transition-all {% if current_page == 'leaves' %}bg-white text-blue-600{% else %}hover:bg-blue-700{% endif %}">
+                        <i class="fas fa-calendar-days mr-2"></i>Congés
+                    </a>
+                    <a href="/assignments" class="px-4 py-2 rounded-lg transition-all {% if current_page == 'assignments' %}bg-white text-blue-600{% else %}hover:bg-blue-700{% endif %}">
+                        <i class="fas fa-exchange-alt mr-2"></i>Affectations
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        {% if error %}
+        <div class="mb-6 p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg fade-in">
+            <i class="fas fa-exclamation-circle mr-2"></i>{{ error }}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white text-center py-6 mt-12">
+        <p class="text-sm">© 2024 Gestion du Personnel - Communes de Marrakech</p>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

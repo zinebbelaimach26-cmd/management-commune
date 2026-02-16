@@ -1,0 +1,292 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestion des Employés{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    .form-input {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #E5E7EB;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        transition: all 0.2s;
+    }
+    .form-input:focus {
+        outline: none;
+        border-color: #3B82F6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    .table-container {
+        overflow-x: auto;
+    }
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .table th {
+        background-color: #F3F4F6;
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: #374151;
+        border-bottom: 2px solid #E5E7EB;
+    }
+    .table td {
+        padding: 1rem;
+        border-bottom: 1px solid #E5E7EB;
+    }
+    .table tr:hover {
+        background-color: #F9FAFB;
+    }
+    .btn {
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+    .btn-primary {
+        background-color: #3B82F6;
+        color: white;
+    }
+    .btn-primary:hover {
+        background-color: #2563EB;
+    }
+    .btn-danger {
+        background-color: #EF4444;
+        color: white;
+    }
+    .btn-danger:hover {
+        background-color: #DC2626;
+    }
+    .btn-sm {
+        padding: 0.25rem 0.75rem;
+        font-size: 0.875rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Header -->
+    <div class="mb-6 flex justify-between items-center flex-wrap gap-4">
+        <div>
+            <h2 class="text-3xl font-bold text-gray-800 flex items-center">
+                <i class="fas fa-user-tie text-blue-600 mr-3"></i>
+                Gestion des Employés
+            </h2>
+            <p class="text-gray-600 mt-2">Gérez les informations des employés</p>
+        </div>
+        <button class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold flex items-center transition-all" onclick="toggleForm()">
+            <i class="fas fa-plus mr-2"></i>
+            Ajouter Employé
+        </button>
+    </div>
+
+    <!-- Form Section -->
+    <div id="form-section" class="hidden bg-white rounded-xl shadow-lg p-6 mb-8">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">
+            <span id="form-title">Ajouter un Nouvel Employé</span>
+        </h3>
+        <form id="employee-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="form-group">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">CIN *</label>
+                <input type="text" name="cin" class="form-input" placeholder="Identité nationale" required>
+            </div>
+            <div class="form-group">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">PPR *</label>
+                <input type="text" name="ppr" class="form-input" placeholder="Numéro de personnel" required>
+            </div>
+            <div class="form-group">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Nom *</label>
+                <input type="text" name="nom" class="form-input" placeholder="Nom de famille" required>
+            </div>
+            <div class="form-group">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Prénom *</label>
+                <input type="text" name="prenom" class="form-input" placeholder="Prénom" required>
+            </div>
+            <div class="form-group">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Date de Recrutement *</label>
+                <input type="date" name="dateRecrutement" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Service *</label>
+                <input type="text" name="service" class="form-input" placeholder="Ex: Informatique" required>
+            </div>
+            <div class="form-group">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Statut</label>
+                <select name="status" class="form-input">
+                    <option value="Actif">Actif</option>
+                    <option value="En Congé">En Congé</option>
+                    <option value="Inactif">Inactif</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Grade</label>
+                <input type="text" name="grade" class="form-input" placeholder="Ex: Ingénieur" value="Technicien">
+            </div>
+            <div class="form-group">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Échelon</label>
+                <input type="text" name="gradeEchelon" class="form-input" placeholder="Ex: 5" value="5">
+            </div>
+            <div class="col-span-full flex gap-3">
+                <button type="submit" class="btn btn-primary flex items-center">
+                    <i class="fas fa-save mr-2"></i>
+                    Enregistrer
+                </button>
+                <button type="button" class="bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded-lg font-semibold flex items-center transition-all" onclick="toggleForm()">
+                    <i class="fas fa-times mr-2"></i>
+                    Annuler
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table Section -->
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>CIN</th>
+                        <th>PPR</th>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th>Service</th>
+                        <th>Date Recrutement</th>
+                        <th>Statut</th>
+                        <th>Grade</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="employees-list">
+                    {% for employee in employees %}
+                    <tr class="hover:bg-gray-50">
+                        <td>{{ employee.cin }}</td>
+                        <td>{{ employee.ppr }}</td>
+                        <td>{{ employee.nom }}</td>
+                        <td>{{ employee.prenom }}</td>
+                        <td>{{ employee.service }}</td>
+                        <td>{{ employee.dateRecrutement }}</td>
+                        <td>
+                            <span class="px-3 py-1 rounded-full text-sm font-semibold
+                                {% if employee.status == 'Actif' %}bg-green-100 text-green-800
+                                {% elif employee.status == 'En Congé' %}bg-yellow-100 text-yellow-800
+                                {% else %}bg-red-100 text-red-800{% endif %}">
+                                {{ employee.status }}
+                            </span>
+                        </td>
+                        <td>{{ employee.grade }}</td>
+                        <td class="flex gap-2">
+                            <button class="btn btn-primary btn-sm" onclick="editEmployee({{ employee.id }})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteEmployee({{ employee.id }})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center text-gray-500 py-8">
+                            <i class="fas fa-inbox text-4xl mb-2 opacity-50"></i>
+                            <p class="mt-2">Aucun employé trouvé</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const form = document.getElementById('employee-form');
+    let editingId = null;
+
+    function toggleForm() {
+        document.getElementById('form-section').classList.toggle('hidden');
+        if (!document.getElementById('form-section').classList.contains('hidden')) {
+            form.reset();
+            editingId = null;
+            document.getElementById('form-title').textContent = 'Ajouter un Nouvel Employé';
+        }
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData);
+
+        const url = editingId ? `/api/employees/${editingId}` : '/api/employees';
+        const method = editingId ? 'PUT' : 'POST';
+
+        try {
+            const response = await fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                alert(result.message);
+                location.reload();
+            } else {
+                alert('Erreur: ' + result.message);
+            }
+        } catch (error) {
+            alert('Erreur: ' + error.message);
+        }
+    });
+
+    async function deleteEmployee(id) {
+        if (!confirm('Êtes-vous sûr de vouloir supprimer cet employé?')) return;
+
+        try {
+            const response = await fetch(`/api/employees/${id}`, { method: 'DELETE' });
+            const result = await response.json();
+            if (result.success) {
+                alert(result.message);
+                location.reload();
+            } else {
+                alert('Erreur: ' + result.message);
+            }
+        } catch (error) {
+            alert('Erreur: ' + error.message);
+        }
+    }
+
+    async function editEmployee(id) {
+        try {
+            const response = await fetch(`/api/employees/${id}`);
+            const result = await response.json();
+            if (result.success) {
+                const emp = result.data;
+                form.cin.value = emp.cin;
+                form.ppr.value = emp.ppr;
+                form.nom.value = emp.nom;
+                form.prenom.value = emp.prenom;
+                form.dateRecrutement.value = emp.dateRecrutement;
+                form.service.value = emp.service;
+                form.status.value = emp.status;
+                form.grade.value = emp.grade;
+                form.gradeEchelon.value = emp.gradeEchelon;
+                editingId = id;
+                document.getElementById('form-title').textContent = `Modifier ${emp.prenom} ${emp.nom}`;
+                document.getElementById('form-section').classList.remove('hidden');
+            }
+        } catch (error) {
+            alert('Erreur: ' + error.message);
+        }
+    }
+</script>
+{% endblock %}

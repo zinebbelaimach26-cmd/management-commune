@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Tableau de Bord - Gestion du Personnel{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Title -->
+    <div class="mb-8">
+        <h2 class="text-3xl font-bold text-gray-800 flex items-center">
+            <i class="fas fa-chart-line text-blue-600 mr-3"></i>
+            Tableau de Bord
+        </h2>
+        <p class="text-gray-600 mt-2">Vue d'ensemble des informations du personnel</p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <!-- Employees Card -->
+        <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all p-6 border-l-4 border-blue-500">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-gray-600 text-sm font-semibold">TOTAL EMPLOYÉS</p>
+                    <p class="text-4xl font-bold text-gray-800 mt-2">{{ employee_count }}</p>
+                </div>
+                <div class="bg-blue-100 p-3 rounded-lg">
+                    <i class="fas fa-users text-2xl text-blue-600"></i>
+                </div>
+            </div>
+            <p class="text-gray-500 text-xs mt-4">
+                <i class="fas fa-arrow-up text-green-500 mr-1"></i>
+                Mises à jour en temps réel
+            </p>
+        </div>
+
+        <!-- Leaves Card -->
+        <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all p-6 border-l-4 border-green-500">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-gray-600 text-sm font-semibold">CONGÉS APPROUVÉS</p>
+                    <p class="text-4xl font-bold text-gray-800 mt-2">{{ leave_count }}</p>
+                </div>
+                <div class="bg-green-100 p-3 rounded-lg">
+                    <i class="fas fa-calendar-check text-2xl text-green-600"></i>
+                </div>
+            </div>
+            <p class="text-gray-500 text-xs mt-4">
+                <i class="fas fa-info-circle mr-1"></i>
+                Cela mois
+            </p>
+        </div>
+
+        <!-- Assignments Card -->
+        <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all p-6 border-l-4 border-purple-500">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-gray-600 text-sm font-semibold">AFFECTATIONS</p>
+                    <p class="text-4xl font-bold text-gray-800 mt-2">{{ assignment_count }}</p>
+                </div>
+                <div class="bg-purple-100 p-3 rounded-lg">
+                    <i class="fas fa-exchange-alt text-2xl text-purple-600"></i>
+                </div>
+            </div>
+            <p class="text-gray-500 text-xs mt-4">
+                <i class="fas fa-sync-alt text-blue-500 mr-1"></i>
+                Actives
+            </p>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                <i class="fas fa-bolt text-yellow-500 mr-2"></i>
+                Actions Rapides
+            </h3>
+            <div class="space-y-2">
+                <a href="/employees" class="block p-3 bg-blue-50 hover:bg-blue-100 rounded-lg transition-all border-l-4 border-blue-500">
+                    <i class="fas fa-user-plus text-blue-600 mr-2"></i>
+                    <span class="font-semibold text-gray-800">Ajouter un Employé</span>
+                </a>
+                <a href="/leaves" class="block p-3 bg-green-50 hover:bg-green-100 rounded-lg transition-all border-l-4 border-green-500">
+                    <i class="fas fa-calendar-plus text-green-600 mr-2"></i>
+                    <span class="font-semibold text-gray-800">Nouvelle Demande de Congé</span>
+                </a>
+                <a href="/assignments" class="block p-3 bg-purple-50 hover:bg-purple-100 rounded-lg transition-all border-l-4 border-purple-500">
+                    <i class="fas fa-exchange-alt text-purple-600 mr-2"></i>
+                    <span class="font-semibold text-gray-800">Nouvelle Affectation</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                <i class="fas fa-info-circle text-blue-500 mr-2"></i>
+                Informations
+            </h3>
+            <div class="space-y-2 text-sm text-gray-600">
+                <p><strong>Application:</strong> Gestion du Personnel</p>
+                <p><strong>Version:</strong> 1.0.0</p>
+                <p><strong>Base de Données:</strong> MySQL personnel_db</p>
+                <p><strong>Dernière Mise à Jour:</strong> {{ now }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
